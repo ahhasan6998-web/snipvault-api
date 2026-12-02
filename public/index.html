@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SnipVault</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Snip<span>Vault</span></h1>
+  <button id="new" class="primary">+ New snippet</button>
+</header>
+<main>
+  <section class="filters">
+    <input id="q" type="search" placeholder="Search title, description or code..." aria-label="Search">
+    <select id="language" aria-label="Language"><option value="">All languages</option></select>
+    <select id="tag" aria-label="Tag"><option value="">All tags</option></select>
+  </section>
+  <div id="status" role="status"></div>
+  <section id="list"></section>
+  <button id="more" hidden>Load more</button>
+</main>
+
+<dialog id="dlg">
+  <form id="form" method="dialog">
+    <h2 id="dlg-title">New snippet</h2>
+    <label>Title <input name="title" required maxlength="120"></label>
+    <label>Language <input name="language" required placeholder="python, typescript, c++ ..." maxlength="30"></label>
+    <label>Description <input name="description" maxlength="1000"></label>
+    <label>Tags (comma separated) <input name="tags" placeholder="utility, web"></label>
+    <label>Code <textarea name="code" required rows="10" spellcheck="false"></textarea></label>
+    <p id="form-error" class="error" hidden></p>
+    <div class="actions">
+      <button type="button" id="cancel">Cancel</button>
+      <button type="submit" class="primary">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
