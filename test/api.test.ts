@@ -6,7 +6,7 @@ const call = (path: string, init?: RequestInit) => app.request(path, init, env);
 const send = (method: string, path: string, body?: unknown) =>
   call(path, {
     method,
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", Authorization: "Bearer test-token" },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
 const create = async (body: object) => (await (await send("POST", "/api/snippets", body)).json()) as any;
@@ -68,7 +68,7 @@ describe("validation and errors", () => {
   });
 
   it("rejects malformed JSON, empty patch, bad ids, bad query params", async () => {
-    const bad = await call("/api/snippets", { method: "POST", body: "{nope", headers: { "Content-Type": "application/json" } });
+    const bad = await call("/api/snippets", { method: "POST", body: "{nope", headers: { "Content-Type": "application/json", Authorization: "Bearer test-token" } });
     expect(bad.status).toBe(400);
     expect(((await bad.json()) as any).error.code).toBe("INVALID_JSON");
 
@@ -142,5 +142,23 @@ describe("pagination", () => {
     } while (cursor);
     expect(pages).toBe(3);
     expect(seen).toEqual(["P4", "P3", "P2", "P1", "P0"]);
+  });
+});
+
+describe("write protection", () => {
+  it("rejects writes without a valid token but keeps reads public", async () => {
+    const body = JSON.stringify({ title: "t", language: "go", code: "x" });
+    const noToken = await call("/api/snippets", { method: "POST", body });
+    expect(noToken.status).toBe(401);
+    expect(((await noToken.json()) as any).error.code).toBe("UNAUTHORIZED");
+    const wrong = await call("/api/snippets", { method: "POST", body, headers: { Authorization: "Bearer nope" } });
+    expect(wrong.status).toBe(401);
+    expect((await call("/api/snippets/00000000-0000-4000-8000-000000000000", { method: "DELETE" })).status).toBe(401);
+    expect((await call("/api/snippets")).status).toBe(200);
+  });
+
+  it("is read-only when no token is configured", async () => {
+    const res = await app.request("/api/snippets", { method: "POST", headers: { Authorization: "Bearer " } }, { ...env, ADMIN_TOKEN: undefined });
+    expect(res.status).toBe(401);
   });
 });

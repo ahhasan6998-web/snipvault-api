@@ -13,7 +13,7 @@
     {
       "binding": "DB",
       "database_name": "snipvault-db",
-      "database_id": "REPLACE_WITH_D1_ID",
+      "database_id": "29d59c31-186f-452a-8bd5-17ae08ad67c4",
       "migrations_dir": "migrations"
     }
   ]

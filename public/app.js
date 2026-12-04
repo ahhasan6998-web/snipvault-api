@@ -1,11 +1,22 @@
 const $ = (id) => document.getElementById(id);
 const state = { cursor: null, editing: null };
+let token = ""; // kept in memory only, never stored
 
 async function api(path, opts = {}) {
-  const res = await fetch("/api" + path, {
-    ...opts,
-    headers: opts.body ? { "Content-Type": "application/json" } : undefined,
-  });
+  const headers = {};
+  if (opts.body) headers["Content-Type"] = "application/json";
+  const write = opts.method && opts.method !== "GET";
+  if (write && token) headers.Authorization = "Bearer " + token;
+  const res = await fetch("/api" + path, { ...opts, headers });
+  if (res.status === 401 && write) {
+    const entered = prompt("This demo is read-only for visitors. Enter the admin password to make changes:");
+    if (entered) {
+      token = entered.trim();
+      const result = await api(path, opts);
+      return result;
+    }
+    token = "";
+  }
   if (res.status === 204) return null;
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {

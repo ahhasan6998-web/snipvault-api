@@ -17,6 +17,17 @@ async function readJson(req: Request): Promise<unknown> {
 
 const api = new Hono<{ Bindings: Env }>();
 
+// Reads are public; anything that changes data needs the admin token (fails closed when unset).
+api.use("*", async (c, next) => {
+  if (!["GET", "HEAD", "OPTIONS"].includes(c.req.method)) {
+    const token = c.env.ADMIN_TOKEN;
+    if (!token || c.req.header("Authorization") !== `Bearer ${token}`) {
+      throw new AppError(401, "UNAUTHORIZED", "A valid admin token is required to change data");
+    }
+  }
+  await next();
+});
+
 api.get("/health", (c) => c.json({ status: "ok", time: new Date().toISOString() }));
 api.get("/openapi.json", (c) => c.json(openapi));
 

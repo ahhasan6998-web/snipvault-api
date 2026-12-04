@@ -59,9 +59,11 @@ Base URL: `http://localhost:8787` locally, or the live URL above. Snippet JSON:
 | GET | `/api/health` | Liveness check |
 | GET | `/api/openapi.json` | OpenAPI 3 document |
 
+Reads are public. `POST`, `PATCH` and `DELETE` need `-H "Authorization: Bearer $ADMIN_TOKEN"` and return 401 without it; if the `ADMIN_TOKEN` secret is unset the API is read-only.
+
 ```bash
 # create
-curl -X POST $BASE/api/snippets -H 'Content-Type: application/json' -d '{
+curl -X POST -H "Authorization: Bearer $ADMIN_TOKEN" $BASE/api/snippets -H 'Content-Type: application/json' -d '{
   "title": "Reverse a string", "language": "python",
   "code": "s[::-1]", "description": "Slice trick", "tags": ["strings", "idioms"]
 }'
@@ -72,8 +74,8 @@ curl "$BASE/api/snippets?limit=5&cursor=<nextCursor>"
 
 # get / update / delete
 curl $BASE/api/snippets/<id>
-curl -X PATCH $BASE/api/snippets/<id> -H 'Content-Type: application/json' -d '{"title":"Reverse string"}'
-curl -X DELETE $BASE/api/snippets/<id>
+curl -X PATCH -H "Authorization: Bearer $ADMIN_TOKEN" $BASE/api/snippets/<id> -H 'Content-Type: application/json' -d '{"title":"Reverse string"}'
+curl -X DELETE -H "Authorization: Bearer $ADMIN_TOKEN" $BASE/api/snippets/<id>
 
 curl $BASE/api/tags
 curl $BASE/api/stats
@@ -105,6 +107,7 @@ Errors always look like this:
 
 ```bash
 npm install
+echo 'ADMIN_TOKEN=dev-token' > .dev.vars   # password for writes
 npm run db:migrate:local   # creates the local D1 and applies schema + seed data
 npm run dev                # http://localhost:8787
 ```
@@ -125,6 +128,7 @@ npx wrangler login
 npx wrangler d1 create snipvault-db        # copy the printed database_id into wrangler.jsonc
 npm run db:migrate:remote
 npm run deploy
+npx wrangler secret put ADMIN_TOKEN        # password for writes
 ```
 
 ## Tech stack
